@@ -1,6 +1,6 @@
 cask "gotemail" do
-  version "1.6.9"
-  sha256 "db05966b6a89a10348300914a2f35668a949f54d5fe656d82f128a53ffcce645"
+  version "1.7.0"
+  sha256 "240ff7bf74905864c8610f3c2afe10f43d131fdf90f99f115cde4b1bb66a98f5"
 
   url "https://gotemail.net/download/GotEmail-#{version}.dmg"
   name "GotEmail"
@@ -16,6 +16,7 @@ cask "gotemail" do
   depends_on macos: :sequoia
 
   app "GotEmail.app"
+  binary "#{appdir}/GotEmail.app/Contents/MacOS/GotEmail", target: "gotemail"
 
   zap trash: [
     "~/Library/Application Support/com.voprex.gotemail",
