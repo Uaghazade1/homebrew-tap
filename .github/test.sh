@@ -13,5 +13,10 @@ brew install --cask ci/test/gotemail
 test -d /Applications/GotEmail.app
 codesign --verify --deep --strict /Applications/GotEmail.app
 spctl --assess --type execute /Applications/GotEmail.app
+# The command line, once the cask links it (1.7.0 on).
+if grep -q 'target: "gotemail"' Casks/gotemail.rb; then
+  gotemail --version | grep -q '^gotemail '
+  gotemail help | grep -q 'gotemail search'
+fi
 brew uninstall --cask ci/test/gotemail
 test ! -e /Applications/GotEmail.app

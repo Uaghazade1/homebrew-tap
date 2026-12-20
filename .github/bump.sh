@@ -19,4 +19,18 @@ url="https://gotemail.net/download/GotEmail-$latest.dmg"
 sha=$(curl -fsSL "$url" | shasum -a 256 | cut -d' ' -f1)
 sed -i.bak -e "s/^  version \".*\"$/  version \"$latest\"/" -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$cask"
 rm "$cask.bak"
+# From 1.7.0 the app is also the command line: the cask links `gotemail` to it.
+cli=$(python3 -c 'import sys; print(int(tuple(int(p) for p in sys.argv[1].split(".")) >= (1, 7, 0)))' "$latest")
+if [ "$cli" = 1 ] && ! grep -q 'target: "gotemail"' "$cask"; then
+  python3 - "$cask" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+line = '  app "GotEmail.app"\n'
+assert line in text
+text = text.replace(line, line + '  binary "#{appdir}/GotEmail.app/Contents/MacOS/GotEmail", target: "gotemail"\n', 1)
+open(path, "w").write(text)
+PY
+  echo "gotemail's command line linked"
+fi
 echo "gotemail $current -> $latest ($sha)"
