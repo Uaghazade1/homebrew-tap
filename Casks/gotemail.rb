@@ -1,0 +1,31 @@
+cask "gotemail" do
+  version "1.6.9"
+  sha256 "db05966b6a89a10348300914a2f35668a949f54d5fe656d82f128a53ffcce645"
+
+  url "https://gotemail.net/download/GotEmail-#{version}.dmg"
+  name "GotEmail"
+  desc "Email client with a smart inbox, calendar and private AI"
+  homepage "https://gotemail.net/"
+
+  livecheck do
+    url "https://gotemail.net/appcast.xml"
+    strategy :sparkle, &:short_version
+  end
+
+  auto_updates true
+  depends_on macos: :sequoia
+
+  app "GotEmail.app"
+
+  zap trash: [
+    "~/Library/Application Support/com.voprex.gotemail",
+    "~/Library/Caches/com.voprex.gotemail",
+    "~/Library/Containers/com.voprex.gotemail.share",
+    "~/Library/Containers/com.voprex.gotemail.widgets",
+    "~/Library/Group Containers/RQBC2CSG5T.com.voprex.gotemail",
+    "~/Library/HTTPStorages/com.voprex.gotemail",
+    "~/Library/HTTPStorages/com.voprex.gotemail.binarycookies",
+    "~/Library/Preferences/com.voprex.gotemail.plist",
+    "~/Library/WebKit/com.voprex.gotemail",
+  ]
+end
