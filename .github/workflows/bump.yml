@@ -7,11 +7,30 @@ permissions:
   contents: write
 concurrency: bump
 jobs:
-  bump:
-    runs-on: macos-latest
+  # Whether a newer release is out, asked on Linux: a macOS runner is taken only then.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      newer: ${{ steps.look.outputs.newer }}
     steps:
       - uses: actions/checkout@v4
       - name: Look for a new release
+        id: look
+        run: |
+          status=0
+          .github/bump.sh --check || status=$?
+          case $status in
+            0) echo "newer=false" >> "$GITHUB_OUTPUT" ;;
+            3) echo "newer=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+  bump:
+    needs: check
+    if: needs.check.outputs.newer == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move the cask to the new release
         id: bump
         run: |
           .github/bump.sh
